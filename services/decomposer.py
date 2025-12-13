@@ -58,7 +58,7 @@ def decompose_question(query: str) -> list[str]:
         )
         
         sub_questions_text = response.choices[0].message.content.strip()
-        logger.info(f"子问题列表: {sub_questions_text}")
+        logger.info(f"子问题列表: {sub_questions_text[:100] if sub_questions_text else ''}...")
         
         # 提取子问题列表
         sub_questions = []
@@ -111,7 +111,7 @@ def combine_answers(original_query: str, sub_answers: list[str]) -> str:
         )
         
         combined_answer = response.choices[0].message.content.strip()
-        logger.info(f"整合后的最终答案: {combined_answer[:50]}...")
+        logger.info(f"整合后的最终答案: {combined_answer[:50] if combined_answer else ''}...")
         return combined_answer
         
     except Exception as e:
@@ -141,8 +141,8 @@ def direct_answer(query: str) -> str:
                 {"role": "system", "content": DIRECT_ANSWER_SYSTEM_PROMPT},
                 {"role": "user", "content": f"Please answer this question as accurately as possible: {query}"}
             ],
-            temperature=Settings.DECOMPOSE_TEMPERATURE,
-            max_tokens=Settings.COMBINE_MAX_TOKENS
+            temperature=Settings.DIRECT_ANSWER_TEMPERATURE,
+            max_tokens=Settings.DIRECT_ANSWER_MAX_TOKENS
         )
         return response.choices[0].message.content.strip()
         
@@ -177,7 +177,7 @@ def optimize_answer(result: str) -> str:
             max_tokens=Settings.DECOMPOSE_MAX_TOKENS
         )
         optimized = response.choices[0].message.content.strip()
-        logger.info(f"优化后的结果: {optimized[:50]}...")
+        logger.info(f"优化后的结果: {optimized[:50] if optimized else ''}...")
         return optimized
         
     except Exception as e:
