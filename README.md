@@ -2,8 +2,6 @@
 
 一个基于 Wolfram Alpha 和 DeepSeek 的智能问答系统，支持中英文自动翻译、复杂问题拆解和答案优化。
 
-![系统界面](https://i.imgur.com/example.png)
-
 ## 🌟 功能特点
 
 - **双语支持**：支持中英文输入，自动检测语言并翻译
@@ -40,7 +38,13 @@ pip install -r requirements.txt
 
 ### 3. 配置 API 密钥
 
-创建 `.env` 文件，添加以下内容：
+复制 `.env.example` 为 `.env` 并填入你的 API 密钥：
+
+```bash
+cp .env.example .env
+```
+
+然后编辑 `.env` 文件：
 
 ```
 WOLFRAM_ALPHA_APPID=你的Wolfram_Alpha_AppID
@@ -98,4 +102,4 @@ MIT License
 
 ---
 
-**注意**：本系统需要有效的 Wolfram Alpha AppID 和 DeepSeek API Key 才能正常运行。这些 API 可能有免费使用限额，请合理使用。 
+**注意**：本系统需要有效的 Wolfram Alpha AppID 和 DeepSeek API Key 才能正常运行。这些 API 可能有免费使用限额，请合理使用。
