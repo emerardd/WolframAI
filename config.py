@@ -57,7 +57,16 @@ class Settings:
     
     # 直接回答与优化配置
     DIRECT_ANSWER_TEMPERATURE = 0.3
+    DIRECT_ANSWER_MAX_TOKENS = 1024
     OPTIMIZE_TEMPERATURE = 0.3
+    
+    # API 超时配置（秒）
+    API_TIMEOUT = 30
+    
+    # 服务器配置
+    SERVER_HOST = os.getenv("SERVER_HOST", "0.0.0.0")
+    SERVER_PORT = int(os.getenv("SERVER_PORT", "7860"))
+    SHARE_GRADIO = os.getenv("SHARE_GRADIO", "false").lower() == "true"
     
     # 输入验证配置
     MAX_QUERY_LENGTH = 1000
@@ -93,7 +102,8 @@ def get_deepseek_client() -> openai.OpenAI | None:
     if _deepseek_client is None:
         _deepseek_client = openai.OpenAI(
             api_key=Settings.DEEPSEEK_API_KEY,
-            base_url=Settings.DEEPSEEK_BASE_URL
+            base_url=Settings.DEEPSEEK_BASE_URL,
+            timeout=Settings.API_TIMEOUT
         )
         logger.info("DeepSeek 客户端初始化完成")
     

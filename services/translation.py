@@ -31,7 +31,7 @@ def translate_to_english(text: str) -> str:
         return text
     
     try:
-        logger.info(f"翻译中文到英文: {text[:30]}...")
+        logger.info(f"翻译中文到英文: {text[:30] if text else ''}...")
         response = client.chat.completions.create(
             model=Settings.DEEPSEEK_MODEL,
             messages=[
@@ -45,7 +45,7 @@ def translate_to_english(text: str) -> str:
             max_tokens=Settings.TRANSLATION_MAX_TOKENS_EN
         )
         result = response.choices[0].message.content.strip()
-        logger.info(f"翻译结果: {result[:30]}...")
+        logger.info(f"翻译结果: {result[:30] if result else ''}...")
         return result
     except Exception as e:
         logger.error(f"翻译到英文失败: {str(e)}")
@@ -62,6 +62,11 @@ def translate_to_chinese(text: str, show_original: bool = True) -> str:
     Returns:
         翻译后的中文文本
     """
+    # 检测是否已经是中文（低英文比例表示是中文）
+    if not is_english_text(text):
+        logger.info("检测到输入已经是中文，跳过翻译")
+        return text
+    
     client = get_deepseek_client()
     if client is None:
         return text

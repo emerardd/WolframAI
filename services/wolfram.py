@@ -73,12 +73,12 @@ def raw_query(query: str, enable_translation: bool = True, show_original: bool =
         if result is None:
             return "未找到结果，请尝试重新表述问题"
         
-        logger.info(f"Wolfram Alpha原始结果: {result[:50]}...")
+        logger.info(f"Wolfram Alpha原始结果: {result[:50] if result else ''}...")
         
         # 根据开关决定是否将结果翻译回中文
         if enable_translation:
             translated = translate_to_chinese(result, show_original=show_original)
-            logger.info(f"翻译回中文后的结果: {translated[:50]}...")
+            logger.info(f"翻译回中文后的结果: {translated[:50] if translated else ''}...")
             return translated
         else:
             logger.info(f"不进行翻译，直接返回原始结果")
@@ -94,13 +94,13 @@ def raw_query(query: str, enable_translation: bool = True, show_original: bool =
         return error_msg
 
 
-def get_wolfram_wrapper():
+def get_wolfram_wrapper() -> WolframAlphaAPIWrapper:
     """获取 LangChain 的 Wolfram Alpha 封装器"""
     app_id = Settings.WOLFRAM_ALPHA_APPID
     if not app_id:
         raise ValueError("错误：未找到 WOLFRAM_ALPHA_APPID 环境变量")
     
-    logger.info(f"使用APP_ID: {app_id[:5]}*** 初始化 WolframAlphaAPIWrapper")
+    logger.info("初始化 WolframAlphaAPIWrapper")
     return WolframAlphaAPIWrapper(wolfram_alpha_appid=app_id)
 
 
