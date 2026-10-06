@@ -1,64 +1,36 @@
-"""
-翻译服务单元测试
-"""
+from unittest.mock import Mock
 
 import pytest
-from unittest.mock import patch, MagicMock
-from services.translation import is_english_text, translate_to_english, translate_to_chinese
+
+from services.llm import ModelError
+from services.translation import contains_chinese, translate_to_chinese, translate_to_english
 
 
-class TestIsEnglishText:
-    """is_english_text 函数测试"""
-    
-    def test_english_text_returns_true(self):
-        """测试纯英文返回 True"""
-        assert is_english_text("What is the mass of the sun?") is True
-    
-    def test_chinese_text_returns_false(self):
-        """测试中文返回 False"""
-        assert is_english_text("太阳的质量是多少？") is False
-    
-    def test_mixed_text_english_dominant(self):
-        """测试英文占主导的混合文本"""
-        # 超过 50% 英文字符
-        assert is_english_text("Hello world 你好") is True
-    
-    def test_mixed_text_chinese_dominant(self):
-        """测试中文占主导的混合文本"""
-        # 低于 50% 英文字符
-        assert is_english_text("你好世界 Hi") is False
-    
-    def test_empty_string_returns_false(self):
-        """测试空字符串返回 False"""
-        assert is_english_text("") is False
-    
-    def test_numbers_only(self):
-        """测试纯数字"""
-        assert is_english_text("12345") is False
+@pytest.mark.parametrize("query", ["2 + 2", "x^2", "12345", "What is gravity?"])
+def test_formulas_and_english_skip_translation(query):
+    model = Mock()
+    assert translate_to_english(query, model) == query
+    model.complete.assert_not_called()
 
 
-class TestTranslateToEnglish:
-    """translate_to_english 函数测试"""
-    
-    def test_english_text_not_translated(self):
-        """测试英文文本跳过翻译"""
-        result = translate_to_english("What is gravity?")
-        assert result == "What is gravity?"
-    
-    @patch('services.translation.get_deepseek_client')
-    def test_no_api_key_returns_original(self, mock_get_client):
-        """测试无 API Key 时返回原文"""
-        mock_get_client.return_value = None
-        result = translate_to_english("测试文本")
-        assert result == "测试文本"
+def test_mixed_query_is_translated_even_when_english_dominates():
+    model = Mock(available=True)
+    model.complete.return_value = "China GDP in 2020"
+    assert translate_to_english("China GDP in 2020 是多少", model) == "China GDP in 2020"
+    model.complete.assert_called_once()
 
 
-class TestTranslateToChinese:
-    """translate_to_chinese 函数测试"""
-    
-    @patch('services.translation.get_deepseek_client')
-    def test_no_api_key_returns_original(self, mock_get_client):
-        """测试无 API Key 时返回原文"""
-        mock_get_client.return_value = None
-        result = translate_to_chinese("Test text")
-        assert result == "Test text"
+def test_missing_key_for_chinese_is_explicit():
+    with pytest.raises(ModelError, match="DEEPSEEK_API_KEY"):
+        translate_to_english("太阳质量", Mock(available=False))
+
+
+def test_short_english_units_are_translated():
+    model = Mock()
+    model.complete.return_value = "100 千克"
+    assert translate_to_chinese("100 kg", model) == "100 千克"
+
+
+def test_chinese_detection():
+    assert contains_chinese("GDP 是多少")
+    assert not contains_chinese("GDP 2020")
