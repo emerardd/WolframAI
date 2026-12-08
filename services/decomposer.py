@@ -25,7 +25,8 @@ def decompose_question(query: str, model: LanguageModel, limit: int = 5) -> list
             cleaned = validate_query(question)
         except ValidationError as exc:
             raise ModelError("问题拆解包含无效子问题。") from exc
-        if cleaned.casefold() not in {q.casefold() for q in validated}:
+        # Case can change the meaning of units and symbols (mW versus MW).
+        if cleaned not in validated:
             validated.append(cleaned)
     return validated
 

@@ -8,10 +8,12 @@ from services.llm import ModelError
 from services.wolfram import Evidence, Pod
 
 
-def test_deduplicates_and_trims_questions():
+def test_deduplicates_trimmed_questions_but_preserves_unit_case():
     model = Mock()
-    model.complete.return_value = '[" mass of Earth ", "Mass of Earth", "mass of Mars"]'
-    assert decompose_question("compare", model) == ["mass of Earth", "mass of Mars"]
+    model.complete.return_value = json.dumps(
+        [" convert 1 mW to W ", "convert 1 MW to W", "convert 1 mW to W"]
+    )
+    assert decompose_question("compare", model) == ["convert 1 mW to W", "convert 1 MW to W"]
 
 
 @pytest.mark.parametrize(
